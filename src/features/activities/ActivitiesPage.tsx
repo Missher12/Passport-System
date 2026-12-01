@@ -225,7 +225,7 @@ export function ActivitiesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="搜索活动名称、地点或编码..."
-              className="glass-input h-[36px] pl-9 pr-3 text-sm w-full"
+              className="glass-input h-[34px] pl-9 pr-3 text-xs sm:text-[13px] w-full"
             />
           </div>
           <GlassButton size="sm" variant="primary" onClick={openCreate} className="shrink-0">
@@ -292,47 +292,53 @@ export function ActivitiesPage() {
               return (
                 <div
                   key={act.id}
-                  className={`px-4 py-3.5 flex flex-col md:flex-row md:items-center gap-3.5 transition-colors ${
+                  className={`p-4 flex flex-col md:flex-row md:items-center gap-4 transition-colors ${
                     isCurrent ? 'bg-[#0071e3]/[0.04]' : 'hover:bg-white/55'
                   }`}
                 >
-                  {/* Compact Thumbnail + Core Identity */}
-                  <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                    <div className="w-14 h-10 rounded-xl overflow-hidden bg-slate-200 shrink-0 border border-slate-900/[0.06]">
-                      <img
-                        src={act.coverUrl}
-                        alt={act.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
+                  {/* Large Widescreen Cover Image */}
+                  <div className="relative w-full h-40 sm:w-52 sm:h-28 md:w-60 md:h-32 rounded-2xl overflow-hidden bg-slate-200 shrink-0 border border-slate-900/[0.07]">
+                    <img
+                      src={act.coverUrl}
+                      alt={act.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                    <span className="absolute bottom-2 left-2.5 text-[11px] font-medium text-white/95 numeric-text">
+                      {act.code}
+                    </span>
+                  </div>
+
+                  {/* Middle: Activity Info */}
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-semibold text-slate-900 truncate">
+                        {act.name}
+                      </h2>
+                      <StatusIndicator tone={st.tone} label={st.label} />
+                      <span className="text-xs text-slate-400 shrink-0">
+                        {act.defaultEntryMode === 'A_INDEPENDENT' ? '独立链接' : '统一链接'}
+                      </span>
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 truncate">
-                          {act.name}
-                        </span>
-                        <span className="text-xs text-slate-400 numeric-text shrink-0">
-                          {act.code}
-                        </span>
-                        <StatusIndicator tone={st.tone} label={st.label} />
-                      </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 date-number">
+                      <span className="inline-flex items-center gap-1.5 shrink-0">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        {formatDateDisplay(act.startAt)} ~ {formatDateDisplay(act.endAt)}
+                      </span>
+                      <span className="truncate">{act.location}</span>
+                    </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 mt-1 text-xs text-slate-500 date-number">
-                        <span className="inline-flex items-center gap-1 shrink-0">
-                          <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-                          {formatDateDisplay(act.startAt)} ~ {formatDateDisplay(act.endAt)}
-                        </span>
-                        <span className="truncate">{act.location}</span>
-                        <span className="text-slate-400 hidden lg:inline shrink-0">
-                          {act.defaultEntryMode === 'A_INDEPENDENT' ? '独立链接' : '统一链接'}
-                        </span>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-slate-400 date-number">
+                      <span>登记截止 {formatDateDisplay(act.timeWindows.exhibitorRegisterEnd).slice(5)}</span>
+                      <span>头像开启 {formatDateDisplay(act.timeWindows.avatarUploadStart).slice(5)}</span>
+                      <span>领证开启 {formatDateDisplay(act.timeWindows.badgeClaimStart).slice(5)}</span>
                     </div>
                   </div>
 
                   {/* Right: Concise Status / Switch + Overflow Menu */}
-                  <div className="flex items-center justify-end gap-2 shrink-0 pl-17 md:pl-0">
+                  <div className="flex items-center justify-end gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-900/[0.06]">
                     {isCurrent ? (
                       <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#0071e3]/10 text-[#0071e3] text-xs font-medium shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0071e3]" />

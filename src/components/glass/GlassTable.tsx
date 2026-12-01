@@ -131,7 +131,7 @@ export function GlassTable<T extends { id: string }>({
                   }}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="glass-input h-[36px] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 w-full"
+                  className="glass-input h-[34px] pl-9 pr-3 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 w-full"
                 />
               </div>
             )}

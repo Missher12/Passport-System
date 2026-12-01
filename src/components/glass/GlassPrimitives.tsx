@@ -312,7 +312,7 @@ export function GlassSelect({
     }
   };
 
-  const heightClass = size === 'sm' ? 'h-[36px] px-3 text-xs sm:text-sm' : 'h-[40px] px-3.5 text-sm';
+  const heightClass = size === 'sm' ? 'h-[34px] px-3 text-xs sm:text-[13px]' : 'h-[40px] px-3.5 text-sm';
 
   return (
     <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
@@ -484,7 +484,7 @@ export function GlassTabs<T extends string>({
       className={
         isEmbedded
           ? `inline-flex items-center flex-wrap gap-1 ${className}`
-          : `inline-flex items-center flex-wrap gap-1 p-1 rounded-[14px] bg-slate-900/[0.05] border border-white/70 backdrop-blur-md ${className}`
+          : `inline-flex items-center flex-wrap gap-0.5 min-h-[34px] p-[3px] rounded-[12px] bg-slate-900/[0.05] border border-white/70 backdrop-blur-md ${className}`
       }
     >
       {tabs.map((tab) => {
@@ -496,7 +496,11 @@ export function GlassTabs<T extends string>({
             type="button"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`px-3.5 py-1.5 rounded-[11px] text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150 ${
+            className={`${
+              isEmbedded
+                ? 'h-[34px] px-3.5 rounded-[11px] text-[13px]'
+                : 'h-[26px] px-3 rounded-[9px] text-xs'
+            } inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150 ${
               active
                 ? isEmbedded
                   ? 'bg-[#0071e3]/10 text-[#0071e3] font-semibold'
@@ -524,10 +528,41 @@ export function GlassToolbar({
 }) {
   return (
     <div
-      className={`glass-surface px-3 py-2 sm:px-3.5 sm:py-2.5 flex flex-wrap items-center justify-between gap-3 ${className}`}
+      className={`glass-surface min-h-[56px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 ${className}`}
     >
       {children}
     </div>
+  );
+}
+
+export function SensitiveRevealToggleButton({
+  revealed,
+  onToggle,
+  disabled = false,
+}: {
+  revealed: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={revealed}
+      onClick={onToggle}
+      className={`inline-flex items-center justify-center gap-1.5 h-[34px] px-3 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${
+        revealed
+          ? 'bg-[#0071e3]/10 text-[#0071e3] border border-[#0071e3]/25 hover:bg-[#0071e3]/15'
+          : 'bg-white/78 text-slate-900 hover:bg-white/95 border border-slate-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)]'
+      }`}
+    >
+      {revealed ? (
+        <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      ) : (
+        <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      )}
+      <span>{revealed ? '恢复脱敏' : '显示明文'}</span>
+    </button>
   );
 }
 

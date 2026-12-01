@@ -350,7 +350,7 @@ export function RedemptionPage() {
             ]}
           />
         ) : (
-          <span className="text-xs font-medium text-slate-600 px-3 py-1.5 rounded-full bg-slate-900/[0.04]">
+          <span className="h-[34px] inline-flex items-center text-xs font-medium text-slate-600 px-3 rounded-[10px] bg-slate-900/[0.04]">
             普通模式
           </span>
         )}

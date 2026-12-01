@@ -256,9 +256,9 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigateAdmin('activities')}
-              className="glass-surface glass-interactive p-4 min-h-[124px] h-full text-left flex flex-col justify-between gap-2.5 cursor-pointer min-w-0"
+              className="glass-surface glass-interactive p-4 h-[126px] text-left flex flex-col justify-between cursor-pointer min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 min-h-[20px]">
                 <span className="text-xs font-medium text-slate-500">活动概览</span>
                 {isAllScope ? (
                   <StatusIndicator tone="info" label={`进行中 ${activeActivitiesCount}`} />
@@ -270,7 +270,7 @@ export function DashboardPage() {
                 ) : null}
               </div>
               <div className="min-w-0">
-                <div className="text-base font-semibold text-slate-900 truncate">
+                <div className="text-[15px] font-semibold text-slate-900 truncate leading-snug">
                   {isAllScope ? `全部活动 · ${activities.length} 场` : currentAct?.name}
                 </div>
                 <div className="text-xs text-slate-500 truncate date-number mt-0.5">
@@ -295,9 +295,9 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigateAdmin('exhibitors')}
-              className="glass-surface glass-interactive p-4 min-h-[124px] h-full text-left flex flex-col justify-between gap-2.5 cursor-pointer min-w-0"
+              className="glass-surface glass-interactive p-4 h-[126px] text-left flex flex-col justify-between cursor-pointer min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 min-h-[20px]">
                 <span className="text-xs font-medium text-slate-500">登记进度</span>
                 <UserCheck className="w-4 h-4 text-[#0071e3] shrink-0" />
               </div>
@@ -326,9 +326,9 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigateAdmin('certificates')}
-              className="glass-surface glass-interactive p-4 min-h-[124px] h-full text-left flex flex-col justify-between gap-2.5 cursor-pointer min-w-0"
+              className="glass-surface glass-interactive p-4 h-[126px] text-left flex flex-col justify-between cursor-pointer min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 min-h-[20px]">
                 <span className="text-xs font-medium text-slate-500">已领取证件</span>
                 <IdCard className="w-4 h-4 text-[#0f766e] shrink-0" />
               </div>
@@ -355,9 +355,9 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigateAdmin('redemption')}
-              className="glass-surface glass-interactive p-4 min-h-[124px] h-full text-left flex flex-col justify-between gap-2.5 cursor-pointer min-w-0"
+              className="glass-surface glass-interactive p-4 h-[126px] text-left flex flex-col justify-between cursor-pointer min-w-0"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 min-h-[20px]">
                 <span className="text-xs font-medium text-slate-500">今日核销</span>
                 <QrCode className="w-4 h-4 text-[#10b981] shrink-0" />
               </div>
@@ -382,12 +382,12 @@ export function DashboardPage() {
           </div>
 
           {/* 2. Primary Interactive Charts Row: Trend Area + Status Donut */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left 7 cols: Area Chart */}
-            <GlassCard className="lg:col-span-7 min-w-0 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <GlassCard padding="none" className="lg:col-span-7 p-5 min-w-0 flex flex-col h-full">
+              <div className="min-h-[26px] flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h2 className="text-sm font-semibold text-slate-900">登记与核销趋势</h2>
-                <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                <div className="flex items-center gap-3.5 text-[11px] text-slate-500">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#0071e3]" />
                     人员登记
@@ -402,9 +402,9 @@ export function DashboardPage() {
                   </span>
                 </div>
               </div>
-              <div className="w-full h-[230px] numeric-text">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trendSeries} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
+              <div className="w-full flex-1 min-h-[232px] numeric-text">
+                <ResponsiveContainer width="100%" height={232}>
+                  <AreaChart data={trendSeries} margin={{ top: 6, right: 8, left: -24, bottom: 0 }}>
                     <defs>
                       <linearGradient id="dashMembersFill" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#0071e3" stopOpacity={0.28} />
@@ -471,18 +471,18 @@ export function DashboardPage() {
               </div>
             </GlassCard>
 
-            {/* Right 5 cols: Donut Distribution Chart */}
-            <GlassCard className="lg:col-span-5 min-w-0 flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between gap-2">
+            {/* Right 5 cols: Donut Distribution Chart (flat single-surface, no nested containers) */}
+            <GlassCard padding="none" className="lg:col-span-5 p-5 min-w-0 flex flex-col justify-between h-full">
+              <div className="min-h-[26px] flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-sm font-semibold text-slate-900">状态分布</h2>
-                <div className="inline-flex p-0.5 rounded-full bg-slate-900/[0.05]">
+                <div className="flex items-center gap-3 text-xs">
                   <button
                     type="button"
                     onClick={() => setDistributionTab('cert')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`pb-0.5 font-medium transition-colors cursor-pointer border-b-2 ${
                       distributionTab === 'cert'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
+                        ? 'text-[#0071e3] border-[#0071e3]'
+                        : 'text-slate-400 border-transparent hover:text-slate-700'
                     }`}
                   >
                     证件
@@ -490,10 +490,10 @@ export function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setDistributionTab('gift')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`pb-0.5 font-medium transition-colors cursor-pointer border-b-2 ${
                       distributionTab === 'gift'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-800'
+                        ? 'text-[#0071e3] border-[#0071e3]'
+                        : 'text-slate-400 border-transparent hover:text-slate-700'
                     }`}
                   >
                     赠票
@@ -501,8 +501,8 @@ export function DashboardPage() {
                 </div>
               </div>
 
-              <div className="relative w-full h-[176px] numeric-text">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="relative w-full h-[176px] numeric-text my-auto">
+                <ResponsiveContainer width="100%" height={176}>
                   <PieChart>
                     <Pie
                       data={
@@ -514,8 +514,8 @@ export function DashboardPage() {
                       nameKey="name"
                       cx="50%"
                       cy="50%"
-                      innerRadius={54}
-                      outerRadius={78}
+                      innerRadius={52}
+                      outerRadius={76}
                       paddingAngle={nonZeroDistribution.length > 1 ? 3 : 0}
                       cornerRadius={6}
                       stroke="none"
@@ -540,7 +540,7 @@ export function DashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-1 border-t border-slate-900/[0.05]">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-2">
                 {activeDistribution.map((slice) => (
                   <div
                     key={slice.name}
@@ -563,14 +563,14 @@ export function DashboardPage() {
           </div>
 
           {/* 3. Secondary Charts Row: Booth/Activity Bar Chart + 5-Stage Completion Horizontal Chart */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left 7 cols: Grouped Bar Chart */}
-            <GlassCard className="lg:col-span-7 min-w-0 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <GlassCard padding="none" className="lg:col-span-7 p-5 min-w-0 flex flex-col h-full">
+              <div className="min-h-[26px] flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h2 className="text-sm font-semibold text-slate-900">
                   {isAllScope ? '各活动名额与领证' : '展位名额与领证'}
                 </h2>
-                <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                <div className="flex items-center gap-3.5 text-[11px] text-slate-500">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-slate-300" />
                     分配名额
@@ -591,11 +591,11 @@ export function DashboardPage() {
                     暂无数据
                   </div>
                 ) : (
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height={220}>
                     <BarChart
                       data={boothBarSeries}
                       barGap={4}
-                      margin={{ top: 8, right: 8, left: -22, bottom: 0 }}
+                      margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(15,23,42,0.06)" />
                       <XAxis
@@ -628,17 +628,17 @@ export function DashboardPage() {
             </GlassCard>
 
             {/* Right 5 cols: Completion Rate Horizontal Bar Chart */}
-            <GlassCard className="lg:col-span-5 min-w-0 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+            <GlassCard padding="none" className="lg:col-span-5 p-5 min-w-0 flex flex-col h-full">
+              <div className="min-h-[26px] flex items-center justify-between gap-2 mb-4">
                 <h2 className="text-sm font-semibold text-slate-900">业务完成率</h2>
                 <span className="text-[11px] text-slate-400">百分比</span>
               </div>
               <div className="w-full h-[220px] numeric-text">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height={220}>
                   <BarChart
                     data={funnelSeries}
                     layout="vertical"
-                    margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                    margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(15,23,42,0.06)" />
                     <XAxis
@@ -652,7 +652,7 @@ export function DashboardPage() {
                     <YAxis
                       type="category"
                       dataKey="label"
-                      width={58}
+                      width={56}
                       axisLine={false}
                       tickLine={false}
                       tick={{ fontSize: 12, fill: '#334155', fontFamily: 'var(--font-ui)' }}
@@ -672,7 +672,7 @@ export function DashboardPage() {
                       dataKey="pct"
                       name="完成率"
                       radius={[0, 8, 8, 0]}
-                      barSize={16}
+                      barSize={15}
                       background={{ fill: 'rgba(15,23,42,0.05)', radius: 8 }}
                     >
                       {funnelSeries.map((entry) => (
@@ -685,29 +685,32 @@ export function DashboardPage() {
             </GlassCard>
           </div>
 
-          {/* 4. Bottom Action Row: Pending Tasks + Recent Operations */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Left 5 cols: Pending Tasks */}
-            <GlassCard className="lg:col-span-5 min-w-0 space-y-2">
-              <h2 className="text-sm font-semibold text-slate-900">待处理事项</h2>
-              <div className="divide-y divide-slate-900/[0.06]">
+          {/* 4. Bottom Compact Lists Row: Pending Tasks + Recent Operations */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Left 5 cols: Compact Pending Tasks List */}
+            <GlassCard padding="none" className="lg:col-span-5 p-5 min-w-0 flex flex-col h-full">
+              <div className="min-h-[24px] flex items-center justify-between mb-2">
+                <h2 className="text-sm font-semibold text-slate-900">待处理事项</h2>
+                <span className="text-[11px] text-slate-400 stat-number">
+                  共 {pendingTasks.reduce((acc, t) => acc + t.count, 0)} 项
+                </span>
+              </div>
+              <div className="divide-y divide-slate-900/[0.06] flex-1">
                 {pendingTasks.map((task) => (
                   <button
                     key={task.label}
                     type="button"
                     onClick={task.onClick}
-                    className="w-full min-h-[44px] py-2 flex items-center justify-between gap-3 text-left hover:bg-slate-900/[0.025] -mx-2 px-2 rounded-xl transition-colors cursor-pointer"
+                    className="w-full h-10 flex items-center justify-between gap-3 text-left hover:bg-slate-900/[0.025] -mx-2 px-2 rounded-lg transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-7 h-7 rounded-lg bg-slate-900/[0.04] flex items-center justify-center shrink-0">
-                        {task.icon}
-                      </span>
+                      <span className="shrink-0">{task.icon}</span>
                       <span className="text-xs font-medium text-slate-700 truncate">
                         {task.label}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-sm font-semibold text-slate-900 stat-number">
+                      <span className="text-xs font-semibold text-slate-900 stat-number">
                         {task.count}
                       </span>
                       <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -717,9 +720,9 @@ export function DashboardPage() {
               </div>
             </GlassCard>
 
-            {/* Right 7 cols: Recent Operations */}
-            <GlassCard className="lg:col-span-7 min-w-0 space-y-2">
-              <div className="flex items-center justify-between">
+            {/* Right 7 cols: Compact Recent Operations List */}
+            <GlassCard padding="none" className="lg:col-span-7 p-5 min-w-0 flex flex-col h-full">
+              <div className="min-h-[24px] flex items-center justify-between mb-2">
                 <h2 className="text-sm font-semibold text-slate-900">最近操作</h2>
                 <button
                   type="button"
@@ -732,11 +735,11 @@ export function DashboardPage() {
               {logs.length === 0 ? (
                 <p className="text-xs text-slate-400 py-8 text-center">暂无记录</p>
               ) : (
-                <div className="divide-y divide-slate-900/[0.06]">
+                <div className="divide-y divide-slate-900/[0.06] flex-1">
                   {logs.map((log) => (
                     <div
                       key={log.id}
-                      className="min-h-[44px] py-2 flex items-center justify-between gap-3 text-xs"
+                      className="h-10 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span

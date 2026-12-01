@@ -25,6 +25,7 @@ import {
   GlassToolbar,
   PermissionDeniedState,
   SensitiveFieldCell,
+  SensitiveRevealToggleButton,
   StatusIndicator,
 } from '../../components/glass/GlassPrimitives';
 import { GlassDialog, GlassDrawer } from '../../components/glass/GlassOverlay';
@@ -103,7 +104,8 @@ export function ExhibitorsPage() {
   const [statusFilter, setStatusFilter] = useState<CertificateStatus | 'all'>('all');
   const [expandedAvatarExIds, setExpandedAvatarExIds] = useState<Record<string, boolean>>({});
 
-  // Per-row, per-field sensitive reveal map (auto-cleared on scope/user change or unmount)
+  // Per-row, per-field sensitive reveal map + batch toggle (auto-cleared on scope/tab/user change or unmount)
+  const [revealAllSensitive, setRevealAllSensitive] = useState(false);
   const [revealedFields, setRevealedFields] = useState<Record<string, boolean>>({});
 
   // Modals & Drawers
@@ -141,11 +143,15 @@ export function ExhibitorsPage() {
     roleNote: '',
   });
 
-  // Auto-clear sensitive reveals on activity switch, account switch, or unmount
+  // Auto-clear sensitive reveals on activity switch, tab switch, account switch, or unmount
   useEffect(() => {
+    setRevealAllSensitive(false);
     setRevealedFields({});
-    return () => setRevealedFields({});
-  }, [scopeActivityId, user?.id]);
+    return () => {
+      setRevealAllSensitive(false);
+      setRevealedFields({});
+    };
+  }, [scopeActivityId, user?.id, subTab]);
 
   const loadData = async () => {
     if (!scopeActivityId) return;
@@ -218,13 +224,16 @@ export function ExhibitorsPage() {
 
   const canRevealSensitive = Boolean(role?.canViewUnmaskedSensitive);
 
+  const isFieldRevealed = (fieldKey: string) =>
+    fieldKey in revealedFields ? Boolean(revealedFields[fieldKey]) : revealAllSensitive;
+
   const toggleFieldReveal = async (
     fieldKey: string,
     activityId: string,
     targetLabel: string,
     fieldName: string,
   ) => {
-    const currentlyRevealed = Boolean(revealedFields[fieldKey]);
+    const currentlyRevealed = isFieldRevealed(fieldKey);
     if (currentlyRevealed) {
       setRevealedFields((prev) => ({ ...prev, [fieldKey]: false }));
       return;
@@ -242,6 +251,29 @@ export function ExhibitorsPage() {
       );
     }
     setRevealedFields((prev) => ({ ...prev, [fieldKey]: true }));
+  };
+
+  const handleToggleRevealAll = async (scopeLabel: string) => {
+    if (!canRevealSensitive) {
+      pushToast({ tone: 'warning', title: '当前角色无明文查看权限' });
+      return;
+    }
+    if (revealAllSensitive) {
+      setRevealAllSensitive(false);
+      setRevealedFields({});
+      return;
+    }
+    const auditActivityId = currentAct?.id ?? activities[0]?.id ?? 'ALL';
+    if (user) {
+      await getApiClient().auditLogs.recordSensitiveView(
+        auditActivityId,
+        scopeLabel,
+        user,
+        '批量显示明文',
+      );
+    }
+    setRevealAllSensitive(true);
+    setRevealedFields({});
   };
 
   const copyText = (text: string, label: string) => {
@@ -440,7 +472,7 @@ export function ExhibitorsPage() {
             <SensitiveFieldCell
               maskedValue={maskPhone(e.countryCode, e.phone, false)}
               rawValue={`${e.countryCode} ${e.phone}`}
-              revealed={Boolean(revealedFields[`ex:${e.id}:phone`])}
+              revealed={isFieldRevealed(`ex:${e.id}:phone`)}
               canReveal={canRevealSensitive}
               fieldLabel={`${e.boothNumber} 联系电话`}
               onToggle={() =>
@@ -455,7 +487,7 @@ export function ExhibitorsPage() {
             <SensitiveFieldCell
               maskedValue={maskIdNumber(e.primaryIdNumber, false)}
               rawValue={e.primaryIdNumber}
-              revealed={Boolean(revealedFields[`ex:${e.id}:id`])}
+              revealed={isFieldRevealed(`ex:${e.id}:id`)}
               canReveal={canRevealSensitive}
               fieldLabel={`${e.boothNumber} 证件号码`}
               onToggle={() =>
@@ -615,7 +647,7 @@ export function ExhibitorsPage() {
           <SensitiveFieldCell
             maskedValue={maskIdNumber(m.idNumber, false)}
             rawValue={m.idNumber}
-            revealed={Boolean(revealedFields[`mem:${m.id}:id`])}
+            revealed={isFieldRevealed(`mem:${m.id}:id`)}
             canReveal={canRevealSensitive}
             fieldLabel={`${m.memberCode} 证件号码`}
             onToggle={() =>
@@ -637,7 +669,7 @@ export function ExhibitorsPage() {
         <SensitiveFieldCell
           maskedValue={maskPhone(m.countryCode, m.phone, false)}
           rawValue={`${m.countryCode} ${m.phone}`}
-          revealed={Boolean(revealedFields[`mem:${m.id}:phone`])}
+          revealed={isFieldRevealed(`mem:${m.id}:phone`)}
           canReveal={canRevealSensitive}
           fieldLabel={`${m.memberCode} 联系电话`}
           onToggle={() =>
@@ -719,6 +751,14 @@ export function ExhibitorsPage() {
           searchValue={search}
           onSearchChange={setSearch}
           searchPlaceholder="搜索摊位号、展位名称或联系人..."
+          headerActions={
+            canRevealSensitive ? (
+              <SensitiveRevealToggleButton
+                revealed={revealAllSensitive}
+                onToggle={() => handleToggleRevealAll('展商列表')}
+              />
+            ) : undefined
+          }
           onExportCsv={() =>
             handleDownloadCsv(
               `exhibitors-${currentAct?.code ?? 'ALL'}.csv`,
@@ -762,6 +802,14 @@ export function ExhibitorsPage() {
                 })),
               ]}
             />
+          }
+          headerActions={
+            canRevealSensitive ? (
+              <SensitiveRevealToggleButton
+                revealed={revealAllSensitive}
+                onToggle={() => handleToggleRevealAll('展商人员')}
+              />
+            ) : undefined
           }
           onExportCsv={() =>
             handleDownloadCsv(
@@ -1200,9 +1248,21 @@ export function ExhibitorsPage() {
             )}
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                已登记人员（<span className="numeric-text">{detailMembers.length}</span> 人）
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  已登记人员（<span className="numeric-text">{detailMembers.length}</span> 人）
+                </h3>
+                {canRevealSensitive && (
+                  <SensitiveRevealToggleButton
+                    revealed={revealAllSensitive}
+                    onToggle={() =>
+                      handleToggleRevealAll(
+                        `${detailExhibitor.boothNumber} ${detailExhibitor.boothName} 人员名单`,
+                      )
+                    }
+                  />
+                )}
+              </div>
               <div className="divide-y divide-slate-900/[0.06] glass-surface-subtle px-4">
                 {detailMembers.map((m) => (
                   <div key={m.id} className="py-3 flex items-center justify-between gap-3">
@@ -1221,7 +1281,7 @@ export function ExhibitorsPage() {
                         <SensitiveFieldCell
                           maskedValue={maskPhone(m.countryCode, m.phone, false)}
                           rawValue={`${m.countryCode} ${m.phone}`}
-                          revealed={Boolean(revealedFields[`drawer:${m.id}:phone`])}
+                          revealed={isFieldRevealed(`drawer:${m.id}:phone`)}
                           canReveal={canRevealSensitive}
                           fieldLabel={`${m.memberCode} 联系电话`}
                           onToggle={() =>

@@ -23,6 +23,7 @@ import {
   GlassToolbar,
   PermissionDeniedState,
   SensitiveFieldCell,
+  SensitiveRevealToggleButton,
   StatusIndicator,
 } from '../../components/glass/GlassPrimitives';
 import { GlassDialog, GlassUpload } from '../../components/glass/GlassOverlay';
@@ -143,6 +144,7 @@ export function GiftsPage() {
   const [ticketSearch, setTicketSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<GiftTicketStatus | 'all'>('all');
   const [previewTicket, setPreviewTicket] = useState<GiftTicket | null>(null);
+  const [revealAllSensitive, setRevealAllSensitive] = useState(false);
   const [revealedFields, setRevealedFields] = useState<Record<string, boolean>>({});
 
   // Create / Edit Batch modal
@@ -178,9 +180,13 @@ export function GiftsPage() {
   const [importCsv, setImportCsv] = useState('姓名,证件类型,证件号码,国际区号,联系电话\n');
 
   useEffect(() => {
+    setRevealAllSensitive(false);
     setRevealedFields({});
-    return () => setRevealedFields({});
-  }, [scopeActivityId, user?.id]);
+    return () => {
+      setRevealAllSensitive(false);
+      setRevealedFields({});
+    };
+  }, [scopeActivityId, user?.id, tab]);
 
   const loadData = async () => {
     if (!scopeActivityId) return;
@@ -235,13 +241,16 @@ export function GiftsPage() {
 
   const canRevealSensitive = Boolean(role?.canViewUnmaskedSensitive);
 
+  const isFieldRevealed = (fieldKey: string) =>
+    fieldKey in revealedFields ? Boolean(revealedFields[fieldKey]) : revealAllSensitive;
+
   const toggleFieldReveal = async (
     fieldKey: string,
     activityId: string,
     targetLabel: string,
     fieldName: string,
   ) => {
-    if (revealedFields[fieldKey]) {
+    if (isFieldRevealed(fieldKey)) {
       setRevealedFields((prev) => ({ ...prev, [fieldKey]: false }));
       return;
     }
@@ -258,6 +267,29 @@ export function GiftsPage() {
       );
     }
     setRevealedFields((prev) => ({ ...prev, [fieldKey]: true }));
+  };
+
+  const handleToggleRevealAll = async () => {
+    if (!canRevealSensitive) {
+      pushToast({ tone: 'warning', title: '当前角色无明文查看权限' });
+      return;
+    }
+    if (revealAllSensitive) {
+      setRevealAllSensitive(false);
+      setRevealedFields({});
+      return;
+    }
+    const auditActivityId = currentAct?.id ?? activities[0]?.id ?? 'ALL';
+    if (user) {
+      await getApiClient().auditLogs.recordSensitiveView(
+        auditActivityId,
+        '赠票名单',
+        user,
+        '批量显示明文',
+      );
+    }
+    setRevealAllSensitive(true);
+    setRevealedFields({});
   };
 
   const openCreateBatchModal = () => {
@@ -501,7 +533,7 @@ export function GiftsPage() {
     {
       key: 'holder',
       header: '持票人',
-      render: (t) => <span className="font-medium text-slate-900">{t.name}</span>,
+      render: (t) => <span className="font-medium text-slate-900 whitespace-nowrap">{t.name}</span>,
     },
     {
       key: 'idNumber',
@@ -512,7 +544,7 @@ export function GiftsPage() {
           <SensitiveFieldCell
             maskedValue={maskIdNumber(t.idNumber, false)}
             rawValue={t.idNumber}
-            revealed={Boolean(revealedFields[`gt:${t.id}:id`])}
+            revealed={isFieldRevealed(`gt:${t.id}:id`)}
             canReveal={canRevealSensitive}
             fieldLabel={`${t.ticketCode} 证件号码`}
             onToggle={() =>
@@ -534,7 +566,7 @@ export function GiftsPage() {
         <SensitiveFieldCell
           maskedValue={maskPhone(t.countryCode, t.phone, false)}
           rawValue={`${t.countryCode} ${t.phone}`}
-          revealed={Boolean(revealedFields[`gt:${t.id}:phone`])}
+          revealed={isFieldRevealed(`gt:${t.id}:phone`)}
           canReveal={canRevealSensitive}
           fieldLabel={`${t.ticketCode} 联系电话`}
           onToggle={() =>
@@ -569,7 +601,7 @@ export function GiftsPage() {
       header: '使用日期',
       sortable: true,
       sortValue: (t) => t.useDate,
-      render: (t) => <span className="date-number font-medium text-slate-800">{t.useDate}</span>,
+      render: (t) => <span className="date-number font-medium text-slate-800 whitespace-nowrap">{t.useDate}</span>,
     },
     {
       key: 'status',
@@ -972,6 +1004,14 @@ export function GiftsPage() {
                 })),
               ]}
             />
+          }
+          headerActions={
+            canRevealSensitive ? (
+              <SensitiveRevealToggleButton
+                revealed={revealAllSensitive}
+                onToggle={handleToggleRevealAll}
+              />
+            ) : undefined
           }
           onExportCsv={() => {
             const csv = buildCsvDownloadContent(
